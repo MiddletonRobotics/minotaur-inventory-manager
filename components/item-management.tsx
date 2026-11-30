@@ -1,5 +1,6 @@
 "use client";
 
+import { checkoutItem } from "@/server/checkout";
 import { Plus, Trash2 } from "lucide-react";
 import ActionMenu, { actionMenuItemCSS, dangerousActionMenuItemCSS } from "@/components/ui/action-menu";
 import { useMemo, useRef, useActionState, useTransition, useState } from "react";
@@ -9,7 +10,8 @@ import { savePartFieldConfiguration } from "@/server/itemField";
 import type { ItemFieldDefinitionData, ItemFieldType, ItemFieldValueData } from "@/lib/itemFields";
 import { itemFieldInputName, buildItemNamePreview } from "@/lib/itemFields";
 
-type VendorOption = { id: number; name: string };
+type ProjectItem = { id: number; name: string; }
+type VendorOption = { id: number; name: string; };
 type LocationOption = { id: number; name: string; parentId: number | null };
 type ItemData = {
     id: number;
@@ -179,10 +181,13 @@ type ItemActionsMenuProps = {
     locations: LocationOption[];
     nameTemplate: string | null;
     itemFields: ItemFieldDefinitionData[];
+    projects: ProjectItem[];
+    avaliable: number;
+    canManageInventory: boolean
 };
 
-export function ItemActionsMenu({ item, categoryId, vendors, locations, nameTemplate, itemFields }: ItemActionsMenuProps) {
-    const [window, setWindow] = useState<"edit" | "adjust" | "delete" | null>(null);
+export function ItemActionsMenu({ item, categoryId, vendors, locations, nameTemplate, itemFields, projects, avaliable, canManageInventory }: ItemActionsMenuProps) {
+    const [window, setWindow] = useState<| "checkout" | "edit" | "adjust" | "delete" | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
 
@@ -194,6 +199,9 @@ export function ItemActionsMenu({ item, categoryId, vendors, locations, nameTemp
     return (
         <>
             <ActionMenu>
+	    		<button type="button" className={`${actionMenuItemCSS} disabled:cursor-not-allowed disabled:ioacity-50`} onClick={() => setWindow("checkout")}>
+		    		Checkout
+				</button>
                 <button type="button" className={actionMenuItemCSS} onClick={() => setWindow("edit")}>
                     Edit Part
                 </button>
@@ -205,6 +213,78 @@ export function ItemActionsMenu({ item, categoryId, vendors, locations, nameTemp
                     Delete Part
                 </button>
             </ActionMenu>
+
+            <Window open={window === "checkout"} onClose={closeWindow} title="Checkout" description={item.name}>
+                <form
+                    className="space-y-4"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        const formData = new FormData(event.currentTarget);
+
+                        startTransition(async () => {
+                            const result = await checkoutItem(item.id, categoryId, undefined, formData);
+
+                            if (result?.error) {
+                                setError(result.error);
+                                return;
+                            }
+
+                            closeWindow();
+                        });
+                    }}
+                >
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-fg">Project</label>
+                        <select name="projectId" required defaultValue="" className="w-full rounded-md border border-border bg-input px-3 py-2.5 text-sm text-fg outline-none transition-colors focus:border-gray-400">
+                            <option value="" disabled>Select Project</option>
+                            {projects.map((project) => (
+                                <option key={project.id} value={project.id}>{project.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-fg">Quantity</label>
+                        <input
+                            name="quantity"
+                            type="number"
+                            min={1}
+                            max={avaliable}
+                            defaultValue={1}
+                            required
+                            className="w-full rounded-md border border-border bg-input px-3 py-2.5 text-sm text-fg outline-none transition-colors focus:border-gray-400"
+                        />
+
+                        <p className="text-xs text-fg-dim">{avaliable}{" "}{avaliable === 1 ? "unit is" : "units are"}{" "} currently available.</p>
+                    </div>
+
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-fg">Note</label>
+                        <textarea
+                            name="note"
+                            rows={3}
+                            placeholder="Example checkout note..."
+                            className="w-full resize-none rounded-md border border-border bg-input px-3 py-2.5 text-sm text-fg outline-none placeholder:text-fg-dim transition-colors focus:border-gray-400"
+                        />
+                    </div>
+
+                    {error && (
+                        <p className="text-sm text-accent">{error}</p>
+                    )}
+
+                    <div className="border-t border-border pt-4">
+                        <div className="flex justify-end gap-2">
+                            <button type="button" onClick={closeWindow} className="rounded-md border border-border px-4 py-2 text-sm text-fg-muted transition-colors hover:text-fg">
+                                Cancel
+                            </button>
+
+                            <button type="submit" disabled={pending} className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-60">
+                                {pending ? "Checking Out..." : "Check Out"}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </Window>
 
             <Window open={window === "edit"} onClose={closeWindow} title="Edit Part" description={item.name} size={itemFields.length > 0 ? "lg" : "md"}>
                 <form
