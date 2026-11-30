@@ -186,6 +186,7 @@ type ItemActionsMenuProps = {
     canManageInventory: boolean;
 };
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function ItemActionsMenu({ item, categoryId, vendors, locations, nameTemplate, itemFields, projects, avaliable, canManageInventory }: ItemActionsMenuProps) {
     const [window, setWindow] = useState<"checkout" | "edit" | "adjust" | "delete" | null>(null);
     const [error, setError] = useState<string | null>(null);

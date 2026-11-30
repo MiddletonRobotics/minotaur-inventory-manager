@@ -21,6 +21,7 @@ const CheckInSchema = z.object({
 });
 
 export type CheckoutActionState = { error?: string; success?: string } | undefined;
+type CheckInTransactionResult = | { error: string } | { success: string; categoryId: number };
 
 async function requireCheckoutUser() {
     const session = await authenticate();
@@ -185,7 +186,7 @@ export async function checkInItem(checkoutId: number, projectId: number, _previo
     }
 
     const { quantity } = parsed.data;
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx): Promise<CheckInTransactionResult> => {
         const checkout = await tx.projectCheckout.findUnique({
             where: { id: checkoutId },
             include: {
@@ -256,7 +257,7 @@ export async function checkInItem(checkoutId: number, projectId: number, _previo
         };
     });
 
-    if (result.error) {
+    if ("error" in result) {
         checkoutLogger.rejected(session, "Part check-in", result.error, {
             checkoutId,
             projectId,
