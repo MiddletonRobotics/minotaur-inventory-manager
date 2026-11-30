@@ -21,7 +21,7 @@ const CheckInSchema = z.object({
 });
 
 export type CheckoutActionState = { error?: string; success?: string } | undefined;
-type CheckInTransactionResult = | { error: string } | { success: string; categoryId: number };
+type CheckInTransactionResult = { error: string } | { success: string; categoryId: number };
 
 async function requireCheckoutUser() {
     const session = await authenticate();
