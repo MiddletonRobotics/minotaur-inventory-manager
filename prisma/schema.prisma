@@ -47,6 +47,8 @@ enum AuditAction {
   USER_PROMOTED
   USER_DEMOTED
   TEAM_PASSWORD_CHANGED
+  PART_CHECKED_OUT
+  PART_CHECKED_IN
 }
 
 model SystemSettings {

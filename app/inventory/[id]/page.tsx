@@ -43,6 +43,19 @@ export default async function InventoryCategoryPage({ params, searchParams }: In
         },
     });
 
+    const activeProjects = await prisma.project.findMany({
+        where: {
+            status: "ACTIVE",
+        },
+        orderBy: {
+            name: "asc",
+        },
+        select: {
+            id: true,
+            name: true,
+        },
+    });
+
     if (!category) notFound();
 
     const [session, filterOptions] = await Promise.all([authenticate(), getItemSearchFilterOptions()]);
@@ -228,6 +241,9 @@ export default async function InventoryCategoryPage({ params, searchParams }: In
                                                                     locations={locations}
                                                                     nameTemplate={category.nameTemplate}
                                                                     itemFields={itemFields}
+                                                                    projects={activeProjects}
+                                                                    avaliable={available}
+                                                                    canManageInventory={canManageInventory}
                                                                 />
                                                             </td>
                                                         )}

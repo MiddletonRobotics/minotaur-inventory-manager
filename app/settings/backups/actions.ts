@@ -6,6 +6,7 @@ import { authenticate } from "@/server/session";
 
 export type CreateBackupState = { status: "idle" | "success" | "error"; message: string };
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function createBackupAction(previousState: CreateBackupState): Promise<CreateBackupState> {
     const session = await authenticate();
 
