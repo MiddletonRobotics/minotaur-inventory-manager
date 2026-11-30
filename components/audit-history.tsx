@@ -99,7 +99,7 @@ const actionLabels: Record<AuditAction, string> = {
     USER_DEMOTED: "User Demoted",
     TEAM_PASSWORD_CHANGED: "Team Password Changed",
     PART_CHECKED_OUT: "Part Checked Out",
-    PART_CHECKED_IN: "Part Checked In"
+    PART_CHECKED_IN: "Part Checked In",
 };
 
 const actionGroups: Record<AuditAction, Exclude<AuditGroup, "ALL">> = {
@@ -126,7 +126,7 @@ const actionGroups: Record<AuditAction, Exclude<AuditGroup, "ALL">> = {
     USER_DEMOTED: "ACCOUNTS",
     TEAM_PASSWORD_CHANGED: "ACCOUNTS",
     PART_CHECKED_OUT: "INVENTORY",
-    PART_CHECKED_IN: "INVENTORY"
+    PART_CHECKED_IN: "INVENTORY",
 };
 
 const groupOptions: readonly SelectDropdownOption<AuditGroup>[] = [

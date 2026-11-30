@@ -10,8 +10,8 @@ import { savePartFieldConfiguration } from "@/server/itemField";
 import type { ItemFieldDefinitionData, ItemFieldType, ItemFieldValueData } from "@/lib/itemFields";
 import { itemFieldInputName, buildItemNamePreview } from "@/lib/itemFields";
 
-type ProjectItem = { id: number; name: string; }
-type VendorOption = { id: number; name: string; };
+type ProjectItem = { id: number; name: string };
+type VendorOption = { id: number; name: string };
 type LocationOption = { id: number; name: string; parentId: number | null };
 type ItemData = {
     id: number;
@@ -183,11 +183,11 @@ type ItemActionsMenuProps = {
     itemFields: ItemFieldDefinitionData[];
     projects: ProjectItem[];
     avaliable: number;
-    canManageInventory: boolean
+    canManageInventory: boolean;
 };
 
 export function ItemActionsMenu({ item, categoryId, vendors, locations, nameTemplate, itemFields, projects, avaliable, canManageInventory }: ItemActionsMenuProps) {
-    const [window, setWindow] = useState<| "checkout" | "edit" | "adjust" | "delete" | null>(null);
+    const [window, setWindow] = useState<"checkout" | "edit" | "adjust" | "delete" | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
 
@@ -199,9 +199,9 @@ export function ItemActionsMenu({ item, categoryId, vendors, locations, nameTemp
     return (
         <>
             <ActionMenu>
-	    		<button type="button" className={`${actionMenuItemCSS} disabled:cursor-not-allowed disabled:ioacity-50`} onClick={() => setWindow("checkout")}>
-		    		Checkout
-				</button>
+                <button type="button" className={`${actionMenuItemCSS} disabled:cursor-not-allowed disabled:ioacity-50`} onClick={() => setWindow("checkout")}>
+                    Checkout
+                </button>
                 <button type="button" className={actionMenuItemCSS} onClick={() => setWindow("edit")}>
                     Edit Part
                 </button>
@@ -236,9 +236,13 @@ export function ItemActionsMenu({ item, categoryId, vendors, locations, nameTemp
                     <div className="space-y-2">
                         <label className="block text-sm font-medium text-fg">Project</label>
                         <select name="projectId" required defaultValue="" className="w-full rounded-md border border-border bg-input px-3 py-2.5 text-sm text-fg outline-none transition-colors focus:border-gray-400">
-                            <option value="" disabled>Select Project</option>
+                            <option value="" disabled>
+                                Select Project
+                            </option>
                             {projects.map((project) => (
-                                <option key={project.id} value={project.id}>{project.name}</option>
+                                <option key={project.id} value={project.id}>
+                                    {project.name}
+                                </option>
                             ))}
                         </select>
                     </div>
@@ -255,7 +259,9 @@ export function ItemActionsMenu({ item, categoryId, vendors, locations, nameTemp
                             className="w-full rounded-md border border-border bg-input px-3 py-2.5 text-sm text-fg outline-none transition-colors focus:border-gray-400"
                         />
 
-                        <p className="text-xs text-fg-dim">{avaliable}{" "}{avaliable === 1 ? "unit is" : "units are"}{" "} currently available.</p>
+                        <p className="text-xs text-fg-dim">
+                            {avaliable} {avaliable === 1 ? "unit is" : "units are"} currently available.
+                        </p>
                     </div>
 
                     <div className="space-y-2">
@@ -268,9 +274,7 @@ export function ItemActionsMenu({ item, categoryId, vendors, locations, nameTemp
                         />
                     </div>
 
-                    {error && (
-                        <p className="text-sm text-accent">{error}</p>
-                    )}
+                    {error && <p className="text-sm text-accent">{error}</p>}
 
                     <div className="border-t border-border pt-4">
                         <div className="flex justify-end gap-2">
