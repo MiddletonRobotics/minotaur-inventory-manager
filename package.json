@@ -38,7 +38,7 @@
         "@types/react-dom": "^19",
         "eslint": "10.15.0",
         "eslint-config-next": "16.4.5",
-        "eslint-config-prettier": "^10.1.8",
+        "eslint-config-prettier": "^10.1.9",
         "postcss": "8.5.30",
         "prettier": "^3.10.1",
         "prisma": "7.10.1",
